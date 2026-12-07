@@ -1,10 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { getJson } from '../api/client.js';
 
 type Props<T> = {
   title: string;
   description: string;
-  endpoint: string;
+  load: () => Promise<Record<string, T[]>>;
   collection: string;
   emptyMessage: string;
   renderItem: (item: T) => ReactNode;
@@ -18,7 +17,7 @@ type State<T> =
 export function CapabilityCard<T>({
   title,
   description,
-  endpoint,
+  load,
   collection,
   emptyMessage,
   renderItem,
@@ -29,7 +28,7 @@ export function CapabilityCard<T>({
     let active = true;
     setState({ status: 'loading' });
 
-    getJson<Record<string, T[]>>(endpoint)
+    load()
       .then((response) => {
         const items = response[collection];
         if (!Array.isArray(items)) {
@@ -49,7 +48,7 @@ export function CapabilityCard<T>({
     return () => {
       active = false;
     };
-  }, [collection, endpoint]);
+  }, [collection, load]);
 
   return (
     <section className="card h-100">
